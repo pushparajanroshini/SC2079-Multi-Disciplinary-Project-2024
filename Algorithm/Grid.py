@@ -1,5 +1,6 @@
 import pygame
 import sys
+import json
 
 # Initialize Pygame
 pygame.init()
@@ -154,6 +155,13 @@ def select_cell(pos):
         selected_cell = None  # 如果点击在格子外，不选中任何格子
 
 
+def save_obstacles_to_file():
+    data = {
+        'obstacles': obstacles,
+        'directions': obstacle_directions
+    }
+    with open('obstacles.json', 'w') as f:
+        json.dump(data, f)
 
 def add_obstacle():
     global obstacles, obstacle_directions
@@ -161,6 +169,7 @@ def add_obstacle():
         obstacles.append(selected_cell[:])
         obstacle_directions.append('U')
         print(f"Obstacle added at {selected_cell}")
+        save_obstacles_to_file()
 
 
 
@@ -169,7 +178,7 @@ def delete_obstacle():
         i = obstacles.index(selected_cell)
         obstacles.pop(i)
         obstacle_directions.pop(i)
-
+        save_obstacles_to_file()
 
 def rotate_obstacle():
     if selected_cell and selected_cell in obstacles:
@@ -183,6 +192,11 @@ def rotate_obstacle():
             obstacle_directions[i] = 'L'
         elif direction == 'L':
             obstacle_directions[i] = 'U'
+        save_obstacles_to_file()  # 保存更新后的方向
+        print(f"方向更新为 {obstacle_directions[i]} at position {selected_cell}")
+    else:
+        print("没有选中的障碍物进行旋转")
+
 
 def reset_board():
     global obstacles, obstacle_directions, selected_cell
@@ -269,6 +283,8 @@ def main():
                 if not button_clicked:
                     select_cell(event.pos)
 
+        save_obstacles_to_file()
+
         screen.fill(WHITE)  # 首先清空屏幕
 
         draw_grid()          # 绘制棋盘及障碍物
@@ -281,9 +297,5 @@ def main():
 if __name__ == "__main__":
     main()
 
-
-
-if __name__ == "__main__":
-    main()
 
 
