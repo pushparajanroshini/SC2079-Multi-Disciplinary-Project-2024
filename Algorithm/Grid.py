@@ -55,30 +55,28 @@ pop_ups = {
 }
 
 # Global Variables to record robot and obstacle position and direction
-robot_start_position = [1, 1]  # Sets the starting position of the robot.
-robot_start_direction = 'U'  # Sets the start direction the robot faces
+robot = [1, 1, 'U']  # Sets the starting position and direction of the robot [x, y, direction]
 obstacles = []  # Initialize list to record all obstacle positions and directions
 selected_cell = None  # Currently selected cell
 
-# -------------- Functions ---------------------
-
-def update_robot_pos(position, direction):
-    robot_position = []
-    robot_position.extend([[position[0] + i, position[1] + j] for i in range(-1, 2) for j in range(-1, 2)])
+def update_robot_pos():
+    position = robot[:2]
+    direction = robot[2]
+    occupied_cells = [[position[0] + i, position[1] + j] for i in range(-1, 2) for j in range(-1, 2)]
 
     if direction == 'R':
-        robot_direction = robot_position.pop(7)
+        robot_direction = [position[0] + 1, position[1]]
     elif direction == 'L':
-        robot_direction = robot_position.pop(1)
+        robot_direction = [position[0] - 1, position[1]]
     elif direction == 'D':
-        robot_direction = robot_position.pop(3)
+        robot_direction = [position[0], position[1] + 1]
     elif direction == 'U':
-        robot_direction = robot_position.pop(5)
+        robot_direction = [position[0], position[1] - 1]
 
-    return robot_position, robot_direction
+    return occupied_cells, robot_direction
 
 def draw_grid():
-    robot_pos, robot_direction = update_robot_pos(robot_start_position, robot_start_direction)
+    occupied_cells, robot_direction = update_robot_pos()
 
     for x in range(GRID_SIZE):
         for y in range(GRID_SIZE):
@@ -102,7 +100,7 @@ def draw_grid():
             if [x, GRID_SIZE - 1 - y] == robot_direction:
                 pygame.draw.rect(screen, ORANGE, rect)
 
-            elif [x, GRID_SIZE - 1 - y] in [p[:2] for p in robot_pos]:
+            elif [x, GRID_SIZE - 1 - y] in [p[:2] for p in occupied_cells]:
                 pygame.draw.rect(screen, BLUE, rect)
 
             if [x, GRID_SIZE - 1 - y] == selected_cell:
@@ -128,34 +126,41 @@ def select_cell(pos):
         selected_cell = None  # If clicked outside the grid, select no cell
         print("No cell selected")  # Output no cell selected
 
-def save_obstacles_to_file():
+def save_state_to_file():
     data = {
-        'obstacles': obstacles
+        'obstacles': obstacles,
+        'robot': robot,
+        'occupied_cells': update_robot_pos()[0]
     }
-    with open('obstacles.json', 'w') as f:
+    with open('state.json', 'w') as f:
         json.dump(data, f)
 
-def load_obstacles_from_file():
-    global obstacles
+def load_state_from_file():
+    global obstacles, robot
     try:
-        with open('obstacles.json', 'r') as f:
+        with open('state.json', 'r') as f:
             data = json.load(f)
             obstacles = data.get('obstacles', [])
+            robot = data.get('robot', [1, 1, 'U'])  # Default value if robot data is missing
+            occupied_cells = data.get('occupied_cells', [])
+            if not occupied_cells:
+                occupied_cells = [[robot[0] + i, robot[1] + j] for i in range(-1, 2) for j in range(-1, 2)]
     except FileNotFoundError:
         obstacles = []
+        robot = [1, 1, 'U']
 
 def add_obstacle():
     global obstacles
     if selected_cell and not any(obs[:2] == selected_cell for obs in obstacles):
         obstacles.append([selected_cell[0], selected_cell[1], 'U'])
         print(f"Obstacle added at {selected_cell}")
-        save_obstacles_to_file()
+        save_state_to_file()
 
 def delete_obstacle():
     global obstacles
     if selected_cell:
         obstacles = [obs for obs in obstacles if obs[:2] != selected_cell]
-        save_obstacles_to_file()
+        save_state_to_file()
 
 def rotate_obstacle():
     global obstacles
@@ -171,23 +176,23 @@ def rotate_obstacle():
                     obs[2] = 'L'
                 elif direction == 'L':
                     obs[2] = 'U'
-                save_obstacles_to_file()  # Save updated direction
+                save_state_to_file()  # Save updated direction
                 print(f"Direction updated to {obs[2]} at position {selected_cell}")
                 return
         print("No obstacle selected for rotation")
 
 def reset_board():
-    global obstacles, selected_cell
+    global obstacles, robot, selected_cell
     obstacles = []
+    robot = [1, 1, 'U']  # Reset robot position and direction
     selected_cell = None
     pop_ups['o_1']['text'] = "Board reset"
     print("Board has been reset")
 
     # Clear the JSON file contents
-    with open('obstacles.json', 'w') as f:
-        json.dump({'obstacles': []}, f)
-    print("obstacles.json has been cleared")
-
+    with open('state.json', 'w') as f:
+        json.dump({'obstacles': [], 'robot': robot, 'occupied_cells': []}, f)
+    print("state.json has been cleared")
 
 def draw_buttons():
     for key, box in buttons.items():
@@ -218,10 +223,10 @@ def calculate_obstacle_path():
     # print(obstacles)
 
 def main():
-    global robot_start_position, robot_start_direction, obstacles, selected_cell
+    global robot, obstacles, selected_cell
     clock = pygame.time.Clock()
 
-    load_obstacles_from_file()  # Load obstacles when starting
+    load_state_from_file()  # Load state (obstacles and robot) when starting
 
     while True:
         for event in pygame.event.get():
@@ -256,8 +261,6 @@ def main():
 
         pygame.display.flip()
         clock.tick(30)
-
-    
 
 if __name__ == "__main__":
     main()
