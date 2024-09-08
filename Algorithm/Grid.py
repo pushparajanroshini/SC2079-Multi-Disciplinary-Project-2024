@@ -5,19 +5,14 @@ import json
 # Initialize Pygame
 pygame.init()
 
-# Constants
+# Constants for pygame grid
 WINDOW_SIZE = (800, 650)
 GRID_SIZE = 20
 CELL_SIZE = 25
 MARGIN = 50
 CONTROL_PANEL_HEIGHT = 100
 
-START_POS = [1, 1]
-START_DIRECTION = 'U'
-OBSTACLES = []
-OBSTACLE_DIRECTIONS = []
-
-# Colors
+# Colors for pygame grid
 WHITE = (255, 255, 255)
 GRAY_L = (225, 225, 225)
 GRAY = (200, 200, 200)
@@ -26,79 +21,64 @@ RED = (255, 0, 0)
 GREEN = (0, 255, 0)
 BLUE = (0, 0, 255)
 ORANGE = (255, 165, 0)
+PURPLE = (128, 0, 128)
 
-# Set up display
-screen = pygame.display.set_mode(WINDOW_SIZE)
-pygame.display.set_caption('Robot Simulator')
+# Button spacing for pygame grid
+button_width = 180
+button_height = 40
+button_spacing_y = 20  # Vertical spacing between buttons
 
-# Fonts
+# Calculate the starting position of the buttons on the right side of the grid
+button_start_x = GRID_SIZE * CELL_SIZE + MARGIN + 20  # The x-coordinate for the buttons' starting position
+button_start_y = MARGIN  # The y-coordinate for the buttons' starting position
+
+# Fonts for pygame grid
 font = pygame.font.Font(None, 36)
 font_input_box = pygame.font.Font(None, 24)
 font_pop_up = pygame.font.Font(None, 18)
 label_font = pygame.font.Font(None, 24)
 
-# Input fields
-input_boxes = {
-    'x_o': {'rect': pygame.Rect(GRID_SIZE * CELL_SIZE + MARGIN + 20, MARGIN + 45, 80, 30), 'text': '0',
-            'active': False},
-    'y_o': {'rect': pygame.Rect(GRID_SIZE * CELL_SIZE + MARGIN + 105, MARGIN + 45, 80, 30), 'text': '0',
-            'active': False},
-    'direction_o': {'rect': pygame.Rect(GRID_SIZE * CELL_SIZE + MARGIN + 190, MARGIN + 45, 30, 30), 'text': 'U',
-                    'active': False}
-}
-
-button_width = 150
-button_height = 40
-button_spacing_y = 20  # 按钮之间的纵向间距
-
-# 计算按钮在棋盘右侧的起始位置
-start_x = GRID_SIZE * CELL_SIZE + MARGIN + 20
-start_y = MARGIN  # 按钮的起始 y 坐标
+# Set up pygame display
+screen = pygame.display.set_mode(WINDOW_SIZE)
+pygame.display.set_caption('Robot Simulator')
 
 buttons = {
-    'add': {'rect': pygame.Rect(start_x, start_y, button_width, button_height), 'color': GREEN,
-            'text': 'ADD', 'active': False},
-    'delete': {'rect': pygame.Rect(start_x, start_y + button_height + button_spacing_y, button_width, button_height), 'color': RED,
-               'text': 'DELETE', 'active': False},
-    'rotate': {'rect': pygame.Rect(start_x, start_y + 2 * (button_height + button_spacing_y), button_width, button_height), 'color': BLUE,
-               'text': 'ROTATE', 'active': False},
-    'reset': {'rect': pygame.Rect(start_x, start_y + 3 * (button_height + button_spacing_y), button_width, button_height), 'color': ORANGE,
-              'text': 'RESET', 'active': False}
+    'add': {'rect': pygame.Rect(button_start_x, button_start_y, button_width, button_height), 'color': GREEN, 'text': 'ADD', 'active': False},
+    'delete': {'rect': pygame.Rect(button_start_x, button_start_y + button_height + button_spacing_y, button_width, button_height), 'color': RED, 'text': 'DELETE', 'active': False},
+    'rotate': {'rect': pygame.Rect(button_start_x, button_start_y + 2 * (button_height + button_spacing_y), button_width, button_height), 'color': BLUE, 'text': 'ROTATE', 'active': False},
+    'reset': {'rect': pygame.Rect(button_start_x, button_start_y + 3 * (button_height + button_spacing_y), button_width, button_height), 'color': ORANGE, 'text': 'RESET', 'active': False},
+    'calculate_path': {'rect': pygame.Rect(button_start_x, button_start_y + 4 * (button_height + button_spacing_y), button_width, button_height), 'color': PURPLE, 'text': 'CALCULATE PATH', 'active': False}
 }
-
 
 pop_ups = {
-    'o_1': {'rect': pygame.Rect(GRID_SIZE * CELL_SIZE + MARGIN + 20, MARGIN + 110, 200, 20), 'text': '',
-            'active': False}
+    'o_1': {'rect': pygame.Rect(button_start_x, button_start_y + 65, 200, 20), 'text': '', 'active': False}
 }
 
-# Global variables
-start_pos = START_POS
-start_direction = START_DIRECTION
-obstacles = OBSTACLES
-obstacle_directions = OBSTACLE_DIRECTIONS
-selected_cell = None  # 当前选中的格子
+# Global Variables to record robot and obstacle position and direction
+robot_start_position = [1, 1]  # Sets the starting position of the robot.
+robot_start_direction = 'U'  # Sets the start direction the robot faces
+obstacles = []  # Initialize list to record all obstacle positions and directions
+selected_cell = None  # Currently selected cell
 
+# -------------- Functions ---------------------
 
-# Functions
-def update_robot_pos(p, d):
+def update_robot_pos(position, direction):
     robot_position = []
-    robot_position.extend([[p[0] + i, p[1] + j] for i in range(-1, 2) for j in range(-1, 2)])
+    robot_position.extend([[position[0] + i, position[1] + j] for i in range(-1, 2) for j in range(-1, 2)])
 
-    if d == 'R':
-        robot_head = robot_position.pop(7)
-    elif d == 'L':
-        robot_head = robot_position.pop(1)
-    elif d == 'D':
-        robot_head = robot_position.pop(3)
-    elif d == 'U':
-        robot_head = robot_position.pop(5)
+    if direction == 'R':
+        robot_direction = robot_position.pop(7)
+    elif direction == 'L':
+        robot_direction = robot_position.pop(1)
+    elif direction == 'D':
+        robot_direction = robot_position.pop(3)
+    elif direction == 'U':
+        robot_direction = robot_position.pop(5)
 
-    return robot_position, robot_head
-
+    return robot_position, robot_direction
 
 def draw_grid():
-    robot_pos, robot_head = update_robot_pos(start_pos, start_direction)
+    robot_pos, robot_direction = update_robot_pos(robot_start_position, robot_start_direction)
 
     for x in range(GRID_SIZE):
         for y in range(GRID_SIZE):
@@ -106,42 +86,34 @@ def draw_grid():
 
             pygame.draw.rect(screen, GRAY, rect, 1)
 
-            if [x, GRID_SIZE - 1 - y] in obstacles:
-                pygame.draw.rect(screen, BLACK, rect)
-                i = obstacles.index([x, GRID_SIZE - 1 - y])
-                direction = obstacle_directions[i]
-                if direction == 'U':
-                    pygame.draw.rect(screen, RED,
-                                     pygame.Rect(MARGIN + x * CELL_SIZE, MARGIN + y * CELL_SIZE, CELL_SIZE, 5))
-                elif direction == 'D':
-                    pygame.draw.rect(screen, RED,
-                                     pygame.Rect(MARGIN + x * CELL_SIZE, MARGIN + y * CELL_SIZE + (CELL_SIZE - 5),
-                                                 CELL_SIZE, 5))
-                elif direction == 'L':
-                    pygame.draw.rect(screen, RED,
-                                     pygame.Rect(MARGIN + x * CELL_SIZE, MARGIN + y * CELL_SIZE, 5, CELL_SIZE))
-                elif direction == 'R':
-                    pygame.draw.rect(screen, RED,
-                                     pygame.Rect(MARGIN + x * CELL_SIZE + (CELL_SIZE - 5), MARGIN + y * CELL_SIZE, 5,
-                                                 CELL_SIZE))
+            for obs in obstacles:
+                if [x, GRID_SIZE - 1 - y] == obs[:2]:
+                    pygame.draw.rect(screen, BLACK, rect)
+                    direction = obs[2]
+                    if direction == 'U':
+                        pygame.draw.rect(screen, RED, pygame.Rect(MARGIN + x * CELL_SIZE, MARGIN + y * CELL_SIZE, CELL_SIZE, 5))
+                    elif direction == 'D':
+                        pygame.draw.rect(screen, RED, pygame.Rect(MARGIN + x * CELL_SIZE, MARGIN + y * CELL_SIZE + (CELL_SIZE - 5), CELL_SIZE, 5))
+                    elif direction == 'L':
+                        pygame.draw.rect(screen, RED, pygame.Rect(MARGIN + x * CELL_SIZE, MARGIN + y * CELL_SIZE, 5, CELL_SIZE))
+                    elif direction == 'R':
+                        pygame.draw.rect(screen, RED, pygame.Rect(MARGIN + x * CELL_SIZE + (CELL_SIZE - 5), MARGIN + y * CELL_SIZE, 5, CELL_SIZE))
 
-            if [x, GRID_SIZE - 1 - y] == robot_head:
+            if [x, GRID_SIZE - 1 - y] == robot_direction:
                 pygame.draw.rect(screen, ORANGE, rect)
 
-            elif [x, GRID_SIZE - 1 - y] in robot_pos:
+            elif [x, GRID_SIZE - 1 - y] in [p[:2] for p in robot_pos]:
                 pygame.draw.rect(screen, BLUE, rect)
 
             if [x, GRID_SIZE - 1 - y] == selected_cell:
                 pygame.draw.rect(screen, GREEN, rect, 3)
 
-    # 绘制左侧和底部的坐标轴
+    # Draw x and y coordinates
     for i in range(GRID_SIZE):
-        # 绘制底部坐标轴
         coord_text = str(i)
         text_surface = font_input_box.render(coord_text, True, BLACK)
         screen.blit(text_surface, (MARGIN + i * CELL_SIZE + CELL_SIZE // 2 - 6, MARGIN + GRID_SIZE * CELL_SIZE + 10))
 
-        # 绘制左侧坐标轴
         coord_text = str(GRID_SIZE - 1 - i)
         text_surface = font_input_box.render(coord_text, True, BLACK)
         screen.blit(text_surface, (MARGIN - 30, MARGIN + i * CELL_SIZE + CELL_SIZE // 2 - 10))
@@ -150,58 +122,63 @@ def select_cell(pos):
     global selected_cell
     x, y = (pos[0] - MARGIN) // CELL_SIZE, (pos[1] - MARGIN) // CELL_SIZE
     if 0 <= x < GRID_SIZE and 0 <= y < GRID_SIZE:
-        selected_cell = [x, GRID_SIZE - 1 - y]  # 选中格子
+        selected_cell = [x, GRID_SIZE - 1 - y]  # Selected cell
+        print(f"Selected cell: {selected_cell}")  # Output the selected cell
     else:
-        selected_cell = None  # 如果点击在格子外，不选中任何格子
-
+        selected_cell = None  # If clicked outside the grid, select no cell
+        print("No cell selected")  # Output no cell selected
 
 def save_obstacles_to_file():
     data = {
-        'obstacles': obstacles,
-        'directions': obstacle_directions
+        'obstacles': obstacles
     }
     with open('obstacles.json', 'w') as f:
         json.dump(data, f)
 
+def load_obstacles_from_file():
+    global obstacles
+    try:
+        with open('obstacles.json', 'r') as f:
+            data = json.load(f)
+            obstacles = data.get('obstacles', [])
+    except FileNotFoundError:
+        obstacles = []
+
 def add_obstacle():
-    global obstacles, obstacle_directions
-    if selected_cell and selected_cell not in obstacles:
-        obstacles.append(selected_cell[:])
-        obstacle_directions.append('U')
+    global obstacles
+    if selected_cell and not any(obs[:2] == selected_cell for obs in obstacles):
+        obstacles.append([selected_cell[0], selected_cell[1], 'U'])
         print(f"Obstacle added at {selected_cell}")
         save_obstacles_to_file()
 
-
-
 def delete_obstacle():
-    if selected_cell and selected_cell in obstacles:
-        i = obstacles.index(selected_cell)
-        obstacles.pop(i)
-        obstacle_directions.pop(i)
+    global obstacles
+    if selected_cell:
+        obstacles = [obs for obs in obstacles if obs[:2] != selected_cell]
         save_obstacles_to_file()
 
 def rotate_obstacle():
-    if selected_cell and selected_cell in obstacles:
-        i = obstacles.index(selected_cell)
-        direction = obstacle_directions[i]
-        if direction == 'U':
-            obstacle_directions[i] = 'R'
-        elif direction == 'R':
-            obstacle_directions[i] = 'D'
-        elif direction == 'D':
-            obstacle_directions[i] = 'L'
-        elif direction == 'L':
-            obstacle_directions[i] = 'U'
-        save_obstacles_to_file()  # 保存更新后的方向
-        print(f"方向更新为 {obstacle_directions[i]} at position {selected_cell}")
-    else:
-        print("没有选中的障碍物进行旋转")
-
+    global obstacles
+    if selected_cell:
+        for obs in obstacles:
+            if obs[:2] == selected_cell:
+                direction = obs[2]
+                if direction == 'U':
+                    obs[2] = 'R'
+                elif direction == 'R':
+                    obs[2] = 'D'
+                elif direction == 'D':
+                    obs[2] = 'L'
+                elif direction == 'L':
+                    obs[2] = 'U'
+                save_obstacles_to_file()  # Save updated direction
+                print(f"Direction updated to {obs[2]} at position {selected_cell}")
+                return
+        print("No obstacle selected for rotation")
 
 def reset_board():
-    global obstacles, obstacle_directions, selected_cell
+    global obstacles, selected_cell
     obstacles = []
-    obstacle_directions = []
     selected_cell = None
     pop_ups['o_1']['text'] = "Board reset"
     print("Board has been reset")
@@ -210,20 +187,15 @@ def draw_buttons():
     for key, box in buttons.items():
         pygame.draw.rect(screen, box['color'], box['rect'])
         pygame.draw.rect(screen, BLACK, box['rect'], 2)
-        # 将文本居中
         text_surface = font_input_box.render(box['text'], True, BLACK)
         text_rect = text_surface.get_rect(center=box['rect'].center)
         screen.blit(text_surface, text_rect)
-
-
 
 def draw_pop_ups():
     for key, box in pop_ups.items():
         pygame.draw.rect(screen, WHITE, box['rect'])
         text_surface = font_pop_up.render(box['text'], True, BLACK)
         screen.blit(text_surface, (box['rect'].x + 6, box['rect'].y + 8))
-
-
 
 def draw_control_panel():
     # Draw background
@@ -234,32 +206,16 @@ def draw_control_panel():
     draw_buttons()
     draw_pop_ups()
 
-def select_cell(pos):
-    global selected_cell
-    x, y = (pos[0] - MARGIN) // CELL_SIZE, (pos[1] - MARGIN) // CELL_SIZE
-    if 0 <= x < GRID_SIZE and 0 <= y < GRID_SIZE:
-        selected_cell = [x, GRID_SIZE - 1 - y]  # 选中格子
-        print(f"Selected cell: {selected_cell}")  # 输出选中的格子
-    else:
-        selected_cell = None  # 如果点击在格子外，不选中任何格子
-        print("No cell selected")  # 输出没有选中格子
-
-def rotate_obstacle():
-    if selected_cell and selected_cell in obstacles:
-        i = obstacles.index(selected_cell)
-        direction = obstacle_directions[i]
-        if direction == 'U':
-            obstacle_directions[i] = 'R'
-        elif direction == 'R':
-            obstacle_directions[i] = 'D'
-        elif direction == 'D':
-            obstacle_directions[i] = 'L'
-        elif direction == 'L':
-            obstacle_directions[i] = 'U'
+def calculate_obstacle_path():
+    print("Calculating")
+    # obstacles = Algo.get_obstacles()
+    # print(obstacles)
 
 def main():
-    global start_pos, start_direction, obstacles, obstacle_directions, robot_pos, robot_head, selected_cell
+    global robot_start_position, robot_start_direction, obstacles, selected_cell
     clock = pygame.time.Clock()
+
+    load_obstacles_from_file()  # Load obstacles when starting
 
     while True:
         for event in pygame.event.get():
@@ -279,23 +235,20 @@ def main():
                             rotate_obstacle()
                         elif key == 'reset':
                             reset_board()
+                        elif key == 'calculate_path':
+                            calculate_obstacle_path()
 
                 if not button_clicked:
                     select_cell(event.pos)
 
-        save_obstacles_to_file()
+        screen.fill(WHITE)  # Clear the screen
 
-        screen.fill(WHITE)  # 首先清空屏幕
-
-        draw_grid()          # 绘制棋盘及障碍物
-        draw_control_panel() # 绘制控制面板或其他UI元素
-        draw_buttons()       # 最后绘制按钮，确保不被覆盖
+        draw_grid()  # Draw grid and obstacles
+        draw_control_panel()  # Draw control panel or other UI elements
+        draw_buttons()  # Draw buttons last to ensure they're not covered
 
         pygame.display.flip()
         clock.tick(30)
 
 if __name__ == "__main__":
     main()
-
-
-
