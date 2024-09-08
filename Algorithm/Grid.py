@@ -55,7 +55,8 @@ pop_ups = {
 }
 
 # Global Variables to record robot and obstacle position and direction
-robot = [1, 1, 'U']  # Sets the starting position and direction of the robot [x, y, direction]
+robot_start = [1, 1, 'U']  # Sets the starting position and direction of the robot [x, y, direction]
+robot = robot_start
 obstacles = []  # Initialize list to record all obstacle positions and directions
 selected_cell = None  # Currently selected cell
 
@@ -68,9 +69,9 @@ def update_robot_pos():
         robot_direction = [position[0] + 1, position[1]]
     elif direction == 'L':
         robot_direction = [position[0] - 1, position[1]]
-    elif direction == 'D':
-        robot_direction = [position[0], position[1] + 1]
     elif direction == 'U':
+        robot_direction = [position[0], position[1] + 1]
+    elif direction == 'D':
         robot_direction = [position[0], position[1] - 1]
 
     return occupied_cells, robot_direction
@@ -141,13 +142,13 @@ def load_state_from_file():
         with open('state.json', 'r') as f:
             data = json.load(f)
             obstacles = data.get('obstacles', [])
-            robot = data.get('robot', [1, 1, 'U'])  # Default value if robot data is missing
+            robot = data.get('robot', robot_start)  # Default value if robot data is missing
             occupied_cells = data.get('occupied_cells', [])
             if not occupied_cells:
                 occupied_cells = [[robot[0] + i, robot[1] + j] for i in range(-1, 2) for j in range(-1, 2)]
     except FileNotFoundError:
         obstacles = []
-        robot = [1, 1, 'U']
+        robot = robot_start
 
 def add_obstacle():
     global obstacles
@@ -184,7 +185,7 @@ def rotate_obstacle():
 def reset_board():
     global obstacles, robot, selected_cell
     obstacles = []
-    robot = [1, 1, 'U']  # Reset robot position and direction
+    robot = robot_start  # Reset robot position and direction
     selected_cell = None
     pop_ups['o_1']['text'] = "Board reset"
     print("Board has been reset")
