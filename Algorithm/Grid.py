@@ -183,6 +183,12 @@ def reset_board():
     pop_ups['o_1']['text'] = "Board reset"
     print("Board has been reset")
 
+    # Clear the JSON file contents
+    with open('obstacles.json', 'w') as f:
+        json.dump({'obstacles': []}, f)
+    print("obstacles.json has been cleared")
+
+
 def draw_buttons():
     for key, box in buttons.items():
         pygame.draw.rect(screen, box['color'], box['rect'])
@@ -220,6 +226,7 @@ def main():
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
+                reset_board()  # Reset the board when quitting
                 pygame.quit()
                 sys.exit()
             elif event.type == pygame.MOUSEBUTTONDOWN:
@@ -249,6 +256,8 @@ def main():
 
         pygame.display.flip()
         clock.tick(30)
+
+    
 
 if __name__ == "__main__":
     main()
