@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">MDP-Group 37</string>
+
+    <string name="header_image_desc">MDP Group 37 Header Image</string>
+    <string name="arena_button_desc">Arena Button</string>
+    <string name="bluetooth_button_desc">Bluetooth Button</string>
+    <string name="communication_button_desc">Communication Button</string>
+</resources>
