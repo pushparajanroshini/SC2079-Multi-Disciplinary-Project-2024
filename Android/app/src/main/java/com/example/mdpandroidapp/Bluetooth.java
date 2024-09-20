@@ -226,6 +226,10 @@ public class Bluetooth extends AppCompatActivity {
         connStatusTextView = (TextView) findViewById(R.id.connStatusTextView);
         connStatus = "Disconnected";
         connStatusTextView.setText(connStatus);
+//        connStatusTextView = (TextView) findViewById(R.id.connStatusTextView);
+//        sharedPreferences = getApplicationContext().getSharedPreferences("Shared Preferences", Context.MODE_PRIVATE);
+//        connStatus = sharedPreferences.getString("connStatus", "Disconnected"); // Default to "Disconnected" if no status found
+//        connStatusTextView.setText(connStatus);
 
         myDialog = new ProgressDialog(Bluetooth.this);
         myDialog.setMessage("Waiting for other device to reconnect...");
