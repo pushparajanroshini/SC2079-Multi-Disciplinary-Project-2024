@@ -9,7 +9,23 @@ import matplotlib.pyplot as plt
 import numpy as np
 import matplotlib.patches as patches
 
+#Communication set up 
+import requests
+import flask
+from flask import Flask, request, jsonify
 
+app = Flask(__name__) 
+
+#Communication with RPI 
+@app.route('/obstacle_data', methods=['POST'])
+def receive_obstacle_data():
+    obstacle_data = request.get_json()
+    print("Received obstacle data:", obstacle_data)
+    # Run pathfinding algorithm based on obstacle data
+    path = get_path_from_obstacles(obstacle_data)
+    return jsonify({'path': path})
+
+# Grid parameters 
 GRID_SIZE = 40
 OBSTACLE_RADIUS = 1.5
 CELL_SIZE = 1.0
