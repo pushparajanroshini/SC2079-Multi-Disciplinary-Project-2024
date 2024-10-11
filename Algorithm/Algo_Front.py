@@ -281,7 +281,7 @@ def get_all_points(global_obstacles):
         x, y, direction = obstacle
         photo_point = get_photo_point(x, y, direction)
         points.append(photo_point) # Generate the photo points for each obstacle
-    print("Points (including start and photo points):", points)
+    #print("Points (including start and photo points):", points)
     return points
 
 points = get_all_points(global_obstacles)
@@ -418,6 +418,30 @@ def print_movement_sequence(movements):
         for move in moves:
             print(f"  {move}")
 
+def change_sequence_into_commands(movements):
+    movement_sequence = []
+    for i in range(len(movements)):
+        for j in range(len(movements[i][1])):
+            if movements[i][1][j] != None:
+                movement_sequence.append(movements[i][1][j])
+            else:
+                movement_sequence.append("stop")
+
+    return movement_sequence
+
+
+def get_path_from_obstacles(obstacles):
+    points = get_all_points(obstacles)
+    grid = [[True for _ in range(40)] for _ in range(40)]
+    mark_invalid_cells(grid, obstacles)
+    distance_matrix = calculate_distance_matrix(points, grid)
+
+    best_path, min_distance = find_shortest_hamiltonian_path(distance_matrix)
+    movements, total_cost = traverse_best_path_with_tolerance(best_path, points, grid)
+    #print_movement_sequence(movements)
+    #plot_traversal_with_obstacles_no_moves(movements, points, global_obstacles)
+    movement_sequence = change_sequence_into_commands(movements)
+    return movement_sequence
 
 
 
