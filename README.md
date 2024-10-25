@@ -2,15 +2,22 @@
 
 ## Members
 
-- **[STM] Brandon**
-- **[STM] Marcus**
-- **[ALGO] Yifei**
-- **[ALGO] Eugene**
-- **[RPI] Roshini**
-- **[RPI] Rina**
-- **[ANDROID] Meng Hong**
-- **[ANDROID] Megan**
+**[STM] Brandon**
+**[STM] Marcus**
+**[ALGO] Yifei**
+**[ALGO] Eugene**
+**[RPI] Roshini**
+**[RPI] Rina**
+**[ANDROID] Meng Hong**
+**[ANDROID] Megan**
 
 ## Results 
-- **Rank 1 : 7/7 correctly detected images in 52s
-  ![photo_2024-10-25_14-37-03](https://github.com/user-attachments/assets/1b08d1c4-3247-4229-9da5-937d1748a686)
+**Task1**
+**Rank 1 : 7/7 correctly detected images in 52s**
+
+![image](https://github.com/user-attachments/assets/aa711fc0-798b-4468-b32e-f303e94ef871)
+
+**Task2**
+**Rank 1 : 15.5s (Run), 49s (Prep Time)**
+
+![image](https://github.com/user-attachments/assets/22b11ea5-070f-44b1-9130-d20b91266e1a)
