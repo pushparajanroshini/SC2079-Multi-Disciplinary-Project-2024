@@ -10,7 +10,6 @@ from flask import Flask, jsonify, request
 from Algo_Front import get_path_from_obstacles
 from config import get_config
 from stitching import add_to_stitching_dict, stitch_images
-#sys.path.insert(1, "/home/pi/Desktop/MDP Group 14 Repo/SC2079/RPi")
 from stream_listener import StreamListener
 
 app = Flask(__name__)
