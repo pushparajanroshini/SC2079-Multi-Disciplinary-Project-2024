@@ -13,7 +13,7 @@
 
 ## Results 
 **Task1**
-- **Rank 1 : 7/7 correctly detected images in 52s**
+- **Rank 1 : Correctly detected 7/7 images in 52s**
 
 ![image](https://github.com/user-attachments/assets/aa711fc0-798b-4468-b32e-f303e94ef871)
 
