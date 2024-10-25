@@ -3,7 +3,6 @@ import time
 
 # SerialAPI class for managing Serial Communication
 class SerialAPI:
-    # The Serial Port and Baud Rate can be configured here.
     SERIAL_PORT = '/dev/ttyUSB0'  # Change this according to your setup
     BAUD_RATE = 115200  # Baud rate for communication, usually set to 115200 for UART
 
@@ -47,8 +46,7 @@ class SerialAPI:
         print("[STM] Reading from STM...")
         message = None  # Initialize message as None
         try:
-            # Attempt to read until a specific delimiter (in this case, 'A')
-            message = self.serial_connection.read_until(b'A')
+            message = self.serial_connection.read()
         except Exception as exception:
             print("[STM] Failed to read: " + str(exception))
         else:
@@ -72,12 +70,10 @@ class SerialAPI:
         except Exception as exception:
             print("[STM] Error while disconnecting: " + str(exception))
 
-
 # Main program
 if __name__ == '__main__':
     serialapi = SerialAPI()  # Create a SerialAPI object
     serialapi.connect()  # Connect to the serial port
-
     # Keep running the loop for user input
     while True:
         command = input("Enter Command: ")

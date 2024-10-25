@@ -8,9 +8,7 @@ class BluetoothAPI:
 
     # Initialize static variables: MAC addresses, port, and buffer size
     # MAC_ADDRESS for Raspberry Pi, TABLET_BLUETOOTH for the tablet you may be connecting to
-#     MAC_ADDRESS = 'D8:3A:DD:4A:62:23'
     MAC_ADDRESS = 'AA:AA:AA:AA:AA:AA'
-    # TABLET_BlUETOOTH = '90:EE:C7:E7:D3:96' 
     TABLET_BlUETOOTH = '48:61:EE:2A:A9:52' 
     PORT_NUMBER = 1
     READ_BUFFER_SIZE = 5096
@@ -65,7 +63,7 @@ class BluetoothAPI:
                 print("[BT] Client address is " + str(client_address))
                 break
 
-    # Function: Writes (sends) a message to the connected Bluetooth device
+    # Sends a message to the connected Bluetooth device
     def write(self, message):
         print("[BT] Attempting to send message:", message)
         try:
@@ -76,7 +74,7 @@ class BluetoothAPI:
             print("[BT] Failed to send: " + str(exception))
             return True
 
-    # Function: Disconnects both server and client sockets
+    # Disconnects both server and client sockets
     def disconnect(self):
         try:
             if self.client:
@@ -92,7 +90,7 @@ class BluetoothAPI:
         except Exception as e:
             print('[Android] Disconnect all error %s' % str(e))
 
-    # Function: Reads a message from the connected Bluetooth device
+    # Reads messages from connected Bluetooth device
     def read(self):
         while self.server and self.client:
             print("[BT] Attempting to read...")
@@ -109,10 +107,10 @@ class BluetoothAPI:
             except Exception as exception:
                 print("[BT] Failed to read: " + str(exception))
 
-# Main function: Instantiates BluetoothAPI and accepts commands for reading or closing
+# Instantiate Bluetooth and accept commands for reading or closing
 if __name__ == '__main__':
-    bluetoothapi = BluetoothAPI()
-    bluetoothapi.connect()
+    bt_api = BluetoothAPI()
+    bt_api.connect()
     while True:
         command = input("Enter Command(r/close): ")
         if command == "close":
@@ -121,8 +119,8 @@ if __name__ == '__main__':
             server.shutdown(2)
             server.close()
         elif command == 'r':
-            msg = bluetoothapi.read()
+            msg = bt_api.read()
             print("read", msg, "from bluetooth")
         else:
             command = str.encode(command)
-            bluetoothapi.write(command)
+            bt_api.write(command)
