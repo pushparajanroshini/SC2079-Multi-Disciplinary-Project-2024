@@ -21,3 +21,6 @@
 - **Rank 1 : 15.5s (Run), 49s (Prep Time)**
 
 ![image](https://github.com/user-attachments/assets/22b11ea5-070f-44b1-9130-d20b91266e1a)
+
+**Youtube Video Submission**
+ (https://youtu.be/Ge-5zsX3ZXs?si=DyaSKu5mlQOCLtj) 
